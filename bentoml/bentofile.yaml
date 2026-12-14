@@ -1,1 +1,21 @@
-
+# Entorno declarado de la API (Persona C).
+#
+# La API se arranca con:  cd bentoml && bentoml serve service:APS
+#
+# NO verificado con `bentoml build`: la carpeta bentoml/ coincide con el nombre
+# del paquete y BentoML no permite incluir src/ desde fuera de esta carpeta.
+# Empaquetar es opcional; si hiciera falta, habría que mover service.py y
+# este fichero a la raíz del proyecto.
+service: "service:APS"
+include:
+  - "service.py"
+python:
+  packages:
+    - "bentoml==1.4.40"
+    - "scikit-learn==1.10.0"
+    - "lightgbm==4.7.0"
+    - "imbalanced-learn==0.14.2"
+    - "pandas==3.1.2"
+    - "numpy==2.5.5"
+models:
+  - "aps_modelo:latest"
