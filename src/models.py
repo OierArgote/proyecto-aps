@@ -38,19 +38,12 @@ from sklearn.metrics import (
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.neural_network import MLPClassifier
 
+from src.cost import COSTE_FN, COSTE_FP, PESO_COSTE, coste_total, umbral_optimo  # noqa: F401
 from src.features import crear_pipeline_caracteristicas
 
 # Acuerdos comunes del grupo
 RANDOM_STATE = 42
 N_SPLITS = 5
-
-# Costes del reto: revisar un camión sano (FP) cuesta 10 y no detectar
-# un fallo del APS (FN) cuesta 500
-COSTE_FP = 10
-COSTE_FN = 500
-
-# Peso de la clase positiva "según el coste": un FN pesa 50 veces un FP
-PESO_COSTE = COSTE_FN / COSTE_FP
 
 # Nombre del modelo en el Model Store de BentoML (acordado con C)
 NOMBRE_MODELO_BENTO = "aps_modelo"
@@ -59,36 +52,7 @@ NOMBRE_MODELO_BENTO = "aps_modelo"
 # ---------------------------------------------------------------------------
 # Coste y métricas
 # ---------------------------------------------------------------------------
-# C desarrolla la versión completa en src/cost.py; aquí está lo mínimo que
-# necesitan los modelos para compararse con el mismo criterio.
-
-def coste_total(y_true, y_pred):
-    """Coste del reto: 10 x FP + 500 x FN."""
-    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
-    return int(COSTE_FP * fp + COSTE_FN * fn)
-
-
-def umbral_optimo(y_true, proba, umbrales=None):
-    """Devuelve (umbral, coste) que minimiza el coste sobre una rejilla."""
-    if umbrales is None:
-        umbrales = np.linspace(0.001, 0.999, 999)
-
-    y_true = np.asarray(y_true)
-    positivos = y_true == 1
-    n_pos = positivos.sum()
-
-    # Cálculo vectorizado: para cada umbral contamos FP y FN
-    proba = np.asarray(proba)
-    orden = np.sort(proba[positivos])
-    orden_neg = np.sort(proba[~positivos])
-
-    fn = np.searchsorted(orden, umbrales, side="left")                  # pos con p < u
-    fp = len(orden_neg) - np.searchsorted(orden_neg, umbrales, side="left")  # neg con p >= u
-    costes = COSTE_FP * fp + COSTE_FN * fn
-
-    i = int(np.argmin(costes))
-    return float(umbrales[i]), int(costes[i])
-
+# El coste y el umbral están en src/cost.py (se importan arriba).
 
 def calcular_metricas(y_true, proba, umbral=0.5):
     """Métricas de clasificación para un umbral dado."""
