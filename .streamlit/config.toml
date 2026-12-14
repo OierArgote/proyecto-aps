@@ -1,0 +1,3 @@
+# Tema común de la app (se aplica al lanzar `streamlit run app/Inicio.py` desde la raíz)
+[theme]
+primaryColor = "#3984C6"
