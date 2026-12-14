@@ -330,5 +330,20 @@
     "fn": 44,
     "tn": 57402
   },
-  "random_state": 42
+  "random_state": 42,
+  "umbral": 0.013087,
+  "coste_cv_honesto": 40230,
+  "metricas_test": {
+    "umbral": 0.0131,
+    "coste": 10450,
+    "sensibilidad": 0.968,
+    "precision": 0.4493,
+    "f1": 0.6137,
+    "pr_auc": 0.9316,
+    "roc_auc": 0.9963,
+    "tp": 363,
+    "fp": 445,
+    "fn": 12,
+    "tn": 15180
+  }
 }
