@@ -177,7 +177,7 @@ if len(resultado) == 1:
                              line=dict(color=NARANJA if revisar else AZUL, width=18)))
     fig.add_vline(x=umbral, line=dict(color=GRIS, dash="dash"),
                   annotation_text=f"Umbral {coma(umbral, 3)}", annotation_position="top")
-    fig.update_layout(xaxis_type="log", xaxis_range=[-4, 0], yaxis_visible=False, showlegend=False,
+    fig.update_layout(xaxis_type="log", xaxis_range=[-4, 0], xaxis_tickvals=[1e-4, 1e-3, 1e-2, 1e-1, 1], xaxis_ticktext=["0,0001", "0,001", "0,01", "0,1", "1"], yaxis_visible=False, showlegend=False,
                       xaxis_title="Probabilidad de fallo del APS (escala logarítmica)",
                       height=170, margin=dict(t=40, b=10, l=10, r=10))
     st.plotly_chart(fig, width="stretch")
@@ -192,6 +192,35 @@ if len(resultado) == 1:
             st.info(f"Realidad: sin fallo del APS. Revisión innecesaria (falso positivo): cuesta {COSTE_FP}.")
         else:
             st.info(f"Realidad: fallo del APS. No se detecta (falso negativo): cuesta {COSTE_FN}.")
+
+    # ---- Por qué decide así: valores SHAP que calcula la API (/explicar) ----
+    st.header("Por qué esta decisión")
+    try:
+        exp = llamar(url, "explicar", {"camion": cuerpo["camiones"][0], "n": 10})
+    except requests.RequestException:
+        exp = None
+        st.info("La API no ofrece /explicar. Reiníciala (`bentoml serve service:APS`) para ver la explicación.")
+    if exp:
+        c = exp["contribuciones"]
+        nombres = [f"{k['variable']} = {miles(round(k['valor'])) if k['valor'] is not None else 'ausente'}"
+                   for k in c] + ["Otras variables", "Valor base"]
+        # Cascada de abajo arriba: valor base, las variables de menos a más peso y el total
+        pasos = [("Valor base (camión medio)", exp["base"])] + \
+                [(n_, k["contribucion"]) for n_, k in zip(nombres[:len(c)], c)][::-1] + \
+                [("Otras variables", exp["resto"])]
+        fig = go.Figure(go.Waterfall(
+            orientation="h", y=[a for a, _ in pasos] + ["Resultado del modelo"],
+            x=[b for _, b in pasos] + [0], measure=["absolute"] + ["relative"] * (len(pasos) - 1) + ["total"],
+            increasing=dict(marker_color=NARANJA), decreasing=dict(marker_color=AZUL),
+            totals=dict(marker_color=GRIS), connector=dict(line=dict(color=GRIS, width=1))))
+        fig.update_layout(height=420, showlegend=False, margin=dict(t=10, b=40, l=10, r=10),
+                          xaxis_title="Contribución al riesgo (log-odds). Naranja sube el riesgo, azul lo baja",
+                          yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig, width="stretch")
+        st.caption(
+            f"Parte del camión medio ({coma(exp['base'], 2)}) y cada variable suma o resta. "
+            f"El resultado ({coma(exp['total'], 2)}) equivale a una probabilidad de {coma(p)}. "
+            "Los valores SHAP los calcula la API sobre las variables ya preparadas por el pipeline.")
 else:
     a_revisar = int(resultado["revisar"].sum())
     m1, m2 = st.columns(2)

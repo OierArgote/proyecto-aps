@@ -19,6 +19,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # el modelo guarda
 from src.models import NOMBRE_MODELO_BENTO
 
 
+def _valor(X, Z, col):
+    """Valor original del camión (el que entendería un técnico); si la variable es
+    derivada y no existe en la entrada, el valor ya preparado."""
+    v = (X if col in X.columns else Z).iloc[0][col]
+    return None if pd.isna(v) else float(v)
+
+
 @bentoml.service
 class APS:
     def __init__(self):
@@ -68,3 +75,32 @@ class APS:
         umbral = float(self.meta["umbral"])
         return [{"probabilidad": float(p), "revisar": bool(p >= umbral), "umbral": umbral}
                 for p in probabilidad]
+
+    @bentoml.api
+    def explicar(self, camion: dict, n: int = 10) -> dict:
+        """
+        Explica la predicción de UN camión con valores SHAP exactos de LightGBM
+        (pred_contrib). Cada contribución está en escala log-odds: sumadas a
+        "base" dan "total", y la probabilidad es sigmoide(total). Devuelve las
+        n variables que más pesan y agrupa el resto en "resto".
+        """
+        esperadas = self.meta["variables"]
+        desconocidas = set(camion) - set(esperadas)
+        if desconocidas:
+            raise bentoml.exceptions.InvalidArgument(
+                f"Variables que el modelo no usa: {sorted(desconocidas)[:5]}. "
+                f"Consulta /variables.")
+        X = pd.DataFrame([camion]).reindex(columns=esperadas).astype(float)
+        Z = self.modelo[:-1].transform(X)  # lo que ve LightGBM (variables ya preparadas)
+        c = self.modelo[-1].predict(Z, pred_contrib=True)[0]  # última columna = valor base
+        orden = sorted(range(len(Z.columns)), key=lambda i: -abs(c[i]))
+        top = orden[:n]
+        return {
+            "base": float(c[-1]),
+            "total": float(c.sum()),
+            "contribuciones": [
+                {"variable": Z.columns[i],
+                 "valor": _valor(X, Z, Z.columns[i]),
+                 "contribucion": float(c[i])} for i in top],
+            "resto": float(sum(c[i] for i in orden[n:])),
+        }
