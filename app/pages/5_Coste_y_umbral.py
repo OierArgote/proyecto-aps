@@ -68,8 +68,9 @@ m = calcular_metricas(y, proba, u)
 m_ref = calcular_metricas(y, proba, u_elegido)
 
 c1, c2, c3, c4 = st.columns(4)
+dif = m["coste"] - m_ref["coste"]
 c1.metric("Coste", miles(m["coste"]),
-          delta=f"{'+' if m['coste'] >= m_ref['coste'] else '-'}{miles(abs(m['coste'] - m_ref['coste']))} frente al umbral elegido",
+          delta=f"{'+' if dif > 0 else '-'}{miles(abs(dif))} frente al umbral elegido" if dif else None,
           delta_color="inverse")
 c2.metric("Camiones al taller", miles(m["tp"] + m["fp"]),
           help="Revisiones: fallos detectados (VP) + sanos revisados (FP)")
@@ -89,11 +90,12 @@ with col_curva:
     us, cs = costes_por_umbral(y, proba, np.geomspace(1e-4, 0.999, 2000))
     fig = go.Figure(go.Scatter(x=us, y=cs, mode="lines", line=dict(color=NARANJA, width=2),
                                name="Coste"))
-    for x, nombre, estilo in [(u_elegido, f"Elegido ({u_elegido:.3f})", "solid"),
-                              (UMBRAL_REFERENCIA, "Teórico 0,02", "dash"),
-                              (0.5, "Por defecto 0,5", "dot")]:
+    # Elegido (0,013) y teórico (0,02) están muy juntos: etiquetas a ambos lados
+    for x, nombre, estilo, lado in [(u_elegido, f"Elegido {u_elegido:.3f}".replace(".", ","), "solid", "top left"),
+                                    (UMBRAL_REFERENCIA, "Teórico 0,02", "dash", "top right"),
+                                    (0.5, "Por defecto 0,5", "dot", "top right")]:
         fig.add_vline(x=x, line=dict(color=GRIS, dash=estilo),
-                      annotation_text=nombre, annotation_position="top")
+                      annotation_text=nombre, annotation_position=lado)
     fig.add_trace(go.Scatter(x=[u], y=[m["coste"]], mode="markers", name="Umbral actual",
                              marker=dict(color=AZUL, size=12)))
     fig.update_layout(xaxis_type="log", xaxis_title="Umbral (escala logarítmica)",
@@ -109,8 +111,8 @@ with col_curva:
 with col_cm:
     st.subheader("Matriz de confusión")
     z = [[m["tn"], m["fp"]], [m["fn"], m["tp"]]]
-    texto = [[f"VN<br>{m['tn']:,}", f"FP<br>{m['fp']:,}<br>({COSTE_FP} c/u)"],
-             [f"FN<br>{m['fn']:,}<br>({COSTE_FN} c/u)", f"VP<br>{m['tp']:,}"]]
+    texto = [[f"VN<br>{miles(m['tn'])}", f"FP<br>{miles(m['fp'])}<br>({COSTE_FP} c/u)"],
+             [f"FN<br>{miles(m['fn'])}<br>({COSTE_FN} c/u)", f"VP<br>{miles(m['tp'])}"]]
     fig = go.Figure(go.Heatmap(
         z=z, x=["Sin fallo APS", "Fallo APS"], y=["Sin fallo APS", "Fallo APS"],
         text=texto, texttemplate="%{text}", colorscale="Oranges", showscale=False))
@@ -120,7 +122,7 @@ with col_cm:
     st.caption(f"Coste de los FP: {miles(COSTE_FP * m['fp'])} · coste de los FN: {miles(COSTE_FN * m['fn'])}")
 
 st.info(
-    f"**Decisión:** revisar el APS de todo camión con probabilidad ≥ {u_elegido:.3f}. "
+    f"**Decisión:** revisar el APS de todo camión con probabilidad ≥ {f'{u_elegido:.3f}'.replace('.', ',')}. "
     f"Es el umbral de mínimo coste en validación cruzada y es el que usa la API de predicción. "
     f"En el conjunto de prueba dio un coste de {miles(meta['metricas_test']['coste'])}, frente a "
     f"{miles(COSTE_SIN_MODELO)} sin modelo y {miles(COSTE_GANADOR)} del ganador del reto."
