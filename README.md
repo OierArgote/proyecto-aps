@@ -115,13 +115,15 @@ python -m pip install -r requirements.txt
 
 ### Notebook
 
-El notebook principal se encuentra en la carpeta `notebook/`, con el nombre `APS_Scania.ipynb`.
+El notebook principal se encuentra en la carpeta `notebook/`, con el nombre `APS_Scania.ipynb`. Reúne las tres partes del proyecto: datos y características (A), modelado (B) y decisión de coste (C).
+
+Tarda unos 5 minutos en ejecutarse. Los experimentos más largos de la parte B se cargan ya calculados de `notebook/resultados_B/`; para recalcularlos hay que poner `MODO_RAPIDO = False` en la sección B.0 (unos 30 minutos más).
 
 **Ejecución en Google Colab:**
 
 1. Abrir el notebook desde Google Colab.
 2. Ejecutar las celdas en orden.
-3. Cuando se solicite, subir los archivos `aps_failure_training_set.csv` y `aps_failure_test_set.csv` desde el ordenador.
+3. Los datos se buscan en `MyDrive/proyecto-aps/data`. Si no están ahí, el notebook pide subir los archivos `aps_failure_training_set.csv` y `aps_failure_test_set.csv` desde el ordenador.
 
 **Ejecución local:**
 
