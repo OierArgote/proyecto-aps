@@ -331,6 +331,11 @@
     "tn": 57402
   },
   "random_state": 42,
+  "entorno": {
+    "python": "3.12.16",
+    "scikit-learn": "1.10.0",
+    "lightgbm": "4.7.0"
+  },
   "umbral": 0.013087,
   "coste_cv_honesto": 40230,
   "metricas_test": {
