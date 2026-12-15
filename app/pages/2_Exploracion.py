@@ -25,21 +25,11 @@ st.write(
 )
 
 # Carga de datos
-DATA_DIR = (
-    Path.home()
-    / "Downloads"
-    / "aps+failure+at+scania+trucks"
-)
-
-PATH_TRAIN = DATA_DIR / "aps_failure_training_set.csv"
-PATH_TEST = DATA_DIR / "aps_failure_test_set.csv"
-
 @st.cache_data
 def cargar_datasets():
-    return cargar_datos(PATH_TRAIN, PATH_TEST)
+    return cargar_datos()
 
 df_train, df_test = cargar_datasets()
-
 
 # 1. Distribución de las variables por clase
 st.header("Distribución de las variables por clase")
@@ -102,7 +92,7 @@ fig.update_layout(
     height=500
 )
 
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # 2. Perfiles medios de los histogramas
 st.header("Perfiles medios de los histogramas")
@@ -167,7 +157,7 @@ fig.update_layout(
     )
 )
 
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # 3. Mapa de correlaciones
 st.header("Mapa de correlaciones")
@@ -213,7 +203,7 @@ if len(variables_correlacion) >= 2:
         yaxis_title="Variables"
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 else:
     st.info("Selecciona al menos dos variables para mostrar el mapa de correlaciones.")
@@ -265,7 +255,7 @@ fig.update_layout(
     yaxis_title="Intervalos"
 )
 
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # Identificamos las parejas con correlación absoluta superior a 0.95
 correlaciones_superiores = (
@@ -367,7 +357,7 @@ tabla_mann["Valor p"] = tabla_mann["Valor p"].apply(
 st.dataframe(
     tabla_mann,
     hide_index=True,
-    use_container_width=True
+    width="stretch"
 )
 
 st.info(

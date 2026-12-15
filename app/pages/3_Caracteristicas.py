@@ -13,7 +13,6 @@ sys.path.insert(0, str(ROOT))
 from src.data import cargar_datos
 from src.features import crear_pipeline_caracteristicas
 
-
 # Configuración de la página
 st.set_page_config(
     page_title="Características",
@@ -30,25 +29,32 @@ st.write(
     """
 )
 
-
+## Carga de datos
+#DATA_DIR = (
+#    Path.home()
+#    / "Downloads"
+#    / "aps+failure+at+scania+trucks"
+#)
+#
+#PATH_TRAIN = DATA_DIR / "aps_failure_training_set.csv"
+#PATH_TEST = DATA_DIR / "aps_failure_test_set.csv"
+#
+#
+#@st.cache_data
+#def cargar_datasets():
+#    return cargar_datos(PATH_TRAIN, PATH_TEST)
+#
+#
+#df_train, df_test = cargar_datasets()
+#################################################################
 # Carga de datos
-DATA_DIR = (
-    Path.home()
-    / "Downloads"
-    / "aps+failure+at+scania+trucks"
-)
-
-PATH_TRAIN = DATA_DIR / "aps_failure_training_set.csv"
-PATH_TEST = DATA_DIR / "aps_failure_test_set.csv"
-
-
 @st.cache_data
 def cargar_datasets():
-    return cargar_datos(PATH_TRAIN, PATH_TEST)
+    return cargar_datos()
 
 
 df_train, df_test = cargar_datasets()
-
+#################################################################
 
 # Separación de variables predictoras y objetivo
 X_train = df_train.drop(columns=["class"])
@@ -202,7 +208,7 @@ if st.session_state.get("configuracion_aplicada") == configuracion_actual:
                 yaxis_title="Frecuencia"
             )
         
-            st.plotly_chart(fig, use_container_width=True, key="imputacion_antes")
+            st.plotly_chart(fig, width="stretch", key="imputacion_antes")
         
         with col2:
             st.caption("**Después de imputar**")
@@ -219,7 +225,7 @@ if st.session_state.get("configuracion_aplicada") == configuracion_actual:
                 yaxis_title="Frecuencia"
             )
         
-            st.plotly_chart(fig, use_container_width=True, key="imputacion_despues")
+            st.plotly_chart(fig, width="stretch", key="imputacion_despues")
         
         
         # 2. Transformación logarítmica
@@ -241,7 +247,7 @@ if st.session_state.get("configuracion_aplicada") == configuracion_actual:
                 yaxis_title="Frecuencia"
             )
         
-            st.plotly_chart(fig, use_container_width=True, key="log_antes")
+            st.plotly_chart(fig, width="stretch", key="log_antes")
         
         with col2:
             st.caption("**Después de aplicar log1p**")
@@ -257,7 +263,7 @@ if st.session_state.get("configuracion_aplicada") == configuracion_actual:
                 yaxis_title="Frecuencia"
             )
         
-            st.plotly_chart(fig, use_container_width=True, key="log_despues")
+            st.plotly_chart(fig, width="stretch", key="log_despues")
         
         
         # 3. Estandarización
@@ -279,7 +285,7 @@ if st.session_state.get("configuracion_aplicada") == configuracion_actual:
                 yaxis_title="Frecuencia"
             )
         
-            st.plotly_chart(fig, use_container_width=True, key="estandarizacion_antes")
+            st.plotly_chart(fig, width="stretch", key="estandarizacion_antes")
         
         with col2:
             st.caption("**Después de estandarizar**")
@@ -295,7 +301,7 @@ if st.session_state.get("configuracion_aplicada") == configuracion_actual:
                 yaxis_title="Frecuencia"
             )
         
-            st.plotly_chart(fig, use_container_width=True, key="estandarizacion_despues")
+            st.plotly_chart(fig, width="stretch", key="estandarizacion_despues")
 
     # 4. Eliminación de variables correlacionadas
     st.subheader("4. Eliminación de variables correlacionadas")
@@ -479,7 +485,7 @@ if (
         legend_title="Representación"
     )
 
-    st.plotly_chart(fig_pca, use_container_width=True)
+    st.plotly_chart(fig_pca, width="stretch")
 
     # C2. COMPONENTES NECESARIOS
     st.subheader("C2. Número de componentes necesarios")
@@ -501,7 +507,7 @@ if (
     st.dataframe(
         tabla_pca,
         hide_index=True,
-        use_container_width=True
+        width="stretch"
     )
 
     st.info(
@@ -582,7 +588,7 @@ if (
         hovermode="closest"
     )
 
-    st.plotly_chart(fig_2d, use_container_width=True)
+    st.plotly_chart(fig_2d, width="stretch")
 
     st.caption(
         "La proyección muestra todos los casos positivos y una muestra "

@@ -14,20 +14,12 @@ from src.data import cargar_datos
 st.title("Datos")
 st.write("Información general del conjunto de datos APS.")
 
-# Rutas de los archivos
-DATA_DIR = (
-    Path.home()
-    / "Downloads"
-    / "aps+failure+at+scania+trucks"
-)
-
-PATH_TRAIN = DATA_DIR / "aps_failure_training_set.csv"
-PATH_TEST = DATA_DIR / "aps_failure_test_set.csv"
-
 # Carga de datos
 @st.cache_data
 def cargar_datasets():
-    return cargar_datos(PATH_TRAIN, PATH_TEST)
+    return cargar_datos()
+
+df_train, df_test = cargar_datasets()
 
 df_train, df_test = cargar_datasets()
 
@@ -96,7 +88,7 @@ fig.update_layout(
     height=400
 )
 
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 st.dataframe(distribucion, hide_index=True)
 
@@ -176,7 +168,7 @@ st.write(
 st.dataframe(
     datos_filtrados,
     hide_index=True,
-    use_container_width=True
+    width="stretch"
 )
 
 # Gráfico de las 20 variables con más valores ausentes
@@ -252,7 +244,7 @@ fig.update_layout(
     height=600
 )
 
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # Variables de tipo histograma
 st.header("Variables de tipo histograma")

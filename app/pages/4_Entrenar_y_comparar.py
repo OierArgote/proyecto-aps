@@ -4,11 +4,9 @@
 # tratamiento del desbalance, opciones de preparación y matriz de confusión.
 # Incluye el botón "Entrenar y publicar" del ejercicio final del Lab 7.
 
-import os
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -52,20 +50,12 @@ st.write(
 # ---------------------------------------------------------------------------
 # Datos
 # ---------------------------------------------------------------------------
-DATA_DIR = Path(os.environ.get(
-    "APS_DATA_DIR",
-    Path.home() / "Downloads" / "aps+failure+at+scania+trucks",
-))
-PATH_TRAIN = DATA_DIR / "aps_failure_training_set.csv"
-PATH_TEST = DATA_DIR / "aps_failure_test_set.csv"
-
-
 @st.cache_data
 def cargar_datasets():
-    return cargar_datos(PATH_TRAIN, PATH_TEST)
+    return cargar_datos()
 
+df_train, _ = cargar_datasets()
 
-df_train, _ = cargar_datasets()   # el conjunto de prueba no se usa aquí
 X_completo, y_completo = separar_X_y(df_train)
 
 if "historial" not in st.session_state:

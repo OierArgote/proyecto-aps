@@ -1,36 +1,49 @@
 # proyecto-aps
-Proyecto final – APS Failure at Scania Trucks
-1. Dataset
 
-El proyecto utiliza el conjunto de datos APS Failure at Scania Trucks, publicado por Scania CV AB y disponible en el repositorio UCI Machine Learning Repository.
+Proyecto final – APS Failure at Scania Trucks.
+
+## 1. Dataset
+
+El proyecto utiliza el conjunto de datos **APS Failure at Scania Trucks**, publicado por Scania CV AB y disponible en el [UCI Machine Learning Repository](https://doi.org/10.24432/C51S51).
 
 El dataset contiene datos reales de camiones Scania relacionados con el sistema de presión de aire Air Pressure System — APS. El objetivo es identificar si un fallo detectado en un camión corresponde a un componente del sistema APS o a otro componente.
 
 Se proporcionan dos conjuntos de datos en formato CSV:
-    training: 60.000 registros.
-    test: 16.000 registros.
-Cada registro contiene una variable objetivo, class, con dos categorías:
-    pos: fallo de un componente del APS.
-    neg: fallo de un componente ajeno al APS.
-El conjunto de entrenamiento contiene 170 variables predictoras numéricas. Estas incluyen contadores individuales e intervalos correspondientes a histogramas. Las variables están anonimizadas por motivos de propiedad industrial.
 
-[APS Failure at Scania Trucks – UCI Machine Learning Repository](https://doi.org/10.24432/C51S51)
+- **Training:** 60.000 registros.
+- **Test:** 16.000 registros.
 
-Instrucciones de descarga y ubicación de los archivos:
-    Acceder al enlace del conjunto de datos en UCI Machine Learning Repository.
-    Descargar los archivos del conjunto de datos.
-    Descomprimir los archivos y localizar los CSV de entrenamiento y prueba, junto con el archivo de documentación.
-    Colocar los archivos en la carpeta del proyecto, manteniendo sus nombres originales.
+Cada registro contiene una variable objetivo, `class`, con dos categorías:
+
+- `pos`: fallo de un componente del APS.
+- `neg`: fallo de un componente ajeno al APS.
+
+El conjunto original contiene 170 variables predictoras numéricas, además de la variable objetivo. Durante el preprocesamiento se elimina la variable `cd_000`, por lo que se trabaja con 169 variables predictoras.
+
+Las variables incluyen contadores individuales e intervalos correspondientes a histogramas. Están anonimizadas por motivos de propiedad industrial.
+
+### Descarga y ubicación de los archivos
+
+1. Acceder al [conjunto de datos en UCI Machine Learning Repository](https://doi.org/10.24432/C51S51).
+2. Descargar y descomprimir los archivos.
+3. Localizar los CSV de entrenamiento y prueba.
+4. Copiar ambos archivos en la carpeta `data/` del proyecto.
 
 La estructura esperada es:
+
+```text
 proyecto-aps/
 ├── data/
 │   ├── aps_failure_training_set.csv
 │   ├── aps_failure_test_set.csv
-│   └── documentation.txt
+│   └── aps_failure_description.txt
+```
 
+La aplicación utiliza por defecto la carpeta `data/`. También es posible indicar otra ubicación mediante la variable de entorno `APS_DATA_DIR`.
 
-2. Estructura del proyecto
+## 2. Estructura del proyecto
+
+```text
 proyecto-aps/
 │
 ├── notebook/
@@ -56,42 +69,118 @@ proyecto-aps/
 ├── requirements.txt
 │
 └── README.md
-3. Requisitos e instalación
+```
 
-Se necesita tener instalado Python 3.12 para ejecutar el proyecto.
-Se recomienda crear un entorno virtual para instalar las dependencias del proyecto de forma aislada. Para ello, abrir la terminal o consola y situarse en la carpeta proyecto-aps y ejecutar: 
+## 3. Requisitos e instalación
 
+Se necesita tener instalado **Python 3.12** para ejecutar el proyecto.
+
+Se recomienda crear un entorno virtual para instalar las dependencias de forma aislada.
+
+Desde la carpeta principal del proyecto, ejecutar:
+
+```bash
 python -m venv .venv
+```
 
-Activar el entorno virtual:
-Windows:
+### Activación del entorno virtual
 
-.venv\Scripts\activate
-Linux / macOS:
+**Windows – PowerShell:**
 
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Windows – CMD:**
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**Linux / macOS:**
+
+```bash
 source .venv/bin/activate
+```
 
-Instalación de dependencias
-Con el entorno virtual activado, instalar las dependencias incluidas en el archivo requirements.txt:
+### Instalación de dependencias
 
-pip install -r requirements.txt
+Con el entorno virtual activado, instalar las dependencias incluidas en `requirements.txt`:
 
-4. Ejecución del proyecto
-Notebook
-El notebook principal del proyecto se encuentra en la carpeta notebook, con el nombre APS_Scania.ipynb.
-Para ejecutarlo:
-    Abrir Google Colab.
-    Subir el archivo APS_Scania.ipynb o abrirlo desde el repositorio.
-    Comprobar que los archivos del dataset están disponibles en la ubicación esperada por el código.
-    Ejecutar las celdas del notebook en orden.
-Aplicación Streamlit
+```bash
+python -m pip install -r requirements.txt
+```
+
+## 4. Ejecución del proyecto
+
+### Notebook
+
+El notebook principal se encuentra en la carpeta `notebook/`, con el nombre `APS_Scania.ipynb`.
+
+**Ejecución en Google Colab:**
+
+1. Abrir el notebook desde Google Colab.
+2. Ejecutar las celdas en orden.
+3. Cuando se solicite, subir los archivos `aps_failure_training_set.csv` y `aps_failure_test_set.csv` desde el ordenador.
+
+**Ejecución local:**
+
+1. Abrir el notebook desde el entorno local.
+2. Comprobar que los dos archivos CSV están en la carpeta `data/` del proyecto.
+3. Ejecutar las celdas en orden.
+
+### Aplicación Streamlit
+
 La aplicación permite visualizar e interactuar con los resultados del proyecto.
-Para iniciar la aplicación, abrir una terminal en la carpeta principal del proyecto, con el entorno virtual activado, y ejecutar:
 
+Desde la carpeta principal del proyecto, con el entorno virtual activado, ejecutar:
+
+```bash
 streamlit run app/Inicio.py
+```
 
 La aplicación se abrirá en el navegador, desde donde se podrá acceder a sus distintas funcionalidades.
 
-API BentoML
-(Pendiente)
+### API BentoML
 
+BentoML permite desplegar el modelo de predicción del proyecto mediante una API.
+
+**Requisitos previos**
+
+Antes de iniciar el servicio, deben estar disponibles los siguientes archivos:
+
+- `models/modelo_lgbm.joblib`: modelo LightGBM entrenado.
+- `models/modelo_lgbm.json`: metadatos del modelo, incluyendo las variables de entrada y el umbral de decisión.
+
+Estos archivos deben haberse generado previamente mediante los notebooks correspondientes.
+
+**Paso 1. Registrar el modelo**
+
+Desde la carpeta principal del proyecto, con el entorno virtual activado, ejecutar una sola vez:
+
+```bash
+python bentoml/save_model.py
+```
+
+Este comando registra el modelo en el Model Store de BentoML.
+
+**Paso 2. Iniciar el servicio BentoML**
+
+Abrir una primera terminal, situarse en la carpeta `bentoml/` y ejecutar:
+
+```bash
+cd bentoml
+bentoml serve service:APS
+```
+
+El servicio quedará disponible para recibir peticiones de predicción y explicación.
+
+**Paso 3. Iniciar la aplicación Streamlit**
+
+Abrir una segunda terminal, situarse en la carpeta principal del proyecto, activar el entorno virtual y ejecutar:
+
+```bash
+streamlit run app/Inicio.py
+```
+
+De esta forma, el servicio BentoML y la aplicación Streamlit funcionarán simultáneamente.
